@@ -1,15 +1,26 @@
+from api import AeroplanesAPI
 from db_loader import save_data_to_db
 from db_manager import DBManager
 
 
-def user_interaction():
-    countries = ["Canada", "Germany", "Spain", "Japan"]
+def user_interaction() -> None:
+    """Запускает консольный интерфейс для взаимодействия пользователя с программой."""
+    countries = [
+        "Canada", "Germany", "Spain", "Japan", "France",
+        "Italy", "Brazil", "Australia", "United Kingdom", "India"
+    ]
+
+    api = AeroplanesAPI()
+    db = DBManager()
 
     choice = input("Обновить данные о самолетах из API перед запуском? (да/нет): ").strip().lower()
     if choice in ("да", "yes", "y", "д"):
-        save_data_to_db(countries)
-
-    db = DBManager()
+        print("\nЗагрузка данных из API... Пожалуйста, подождите.")
+        stats = save_data_to_db(countries, api, db)
+        print("\nРезультаты загрузки:")
+        for country, count in stats.items():
+            print(f"- {country}: загружено {count} самолётов в воздухе")
+        print(f"Всего загружено записей: {sum(stats.values())}")
 
     while True:
         print("\nВыберите действие:")
